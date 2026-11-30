@@ -91,7 +91,13 @@
       track();
 
       // Follow the reading mode: hide entries for sections that are hidden
-      const syncHidden = () => links().forEach((ls) => ls.forEach((a, i) => { (a.parentElement as HTMLElement).hidden = items[i].el.hidden; }));
+      // Only write when the value changes: this list sits inside the observed article,
+      // so re-setting `hidden` on it would trigger the observer again and loop forever (page freeze).
+      const syncHidden = () => links().forEach((ls) => ls.forEach((a, i) => {
+        const li = a.parentElement as HTMLElement;
+        const hide = items[i].el.hidden;
+        if (li.hidden !== hide) li.hidden = hide;
+      }));
       new MutationObserver(syncHidden).observe(article, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 
       // Phones: floating button opens a sheet; hidden near the top and bottom of the page
