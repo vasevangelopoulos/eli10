@@ -79,7 +79,7 @@ A **firewall** allows or blocks traffic based on rules. The types build on each 
 **Exam words to know:**
 
 - **Layer 4 vs Layer 7:** a Layer 4 firewall decides on addresses and ports. A Layer 7 firewall understands the application itself.
-- **UTM (unified threat management):** one box that combines firewall, intrusion prevention, antivirus and web filtering. Popular with smaller companies.
+- **UTM (unified threat management):** one box that combines firewall, intrusion prevention, antivirus and web filtering. Popular with smaller companies. See the [UTM lesson](/lessons/utm/).
 - **Network vs host-based:** network firewalls guard the gates between networks. Host-based firewalls, like the one built into Windows, guard a single device.
 - **Fail-open vs fail-closed:** if the firewall breaks, does traffic flow unchecked (open) or stop completely (closed)? Security devices normally fail closed.
 - **Implicit deny:** anything not explicitly allowed is blocked. See the [routers lesson](/lessons/routers-acls/) for how rule order works.
