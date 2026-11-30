@@ -534,6 +534,7 @@ export const glossary: Term[] = [
   {
     term: 'Jump server',
     aliases: ['jump servers', 'jump box'],
+    lesson: 'remote-access',
     kid: 'The one door admins must use to get into the locked rooms.',
     grownup: 'A hardened, monitored server that administrators connect to first, and from which they manage other systems.',
   },
