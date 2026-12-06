@@ -476,11 +476,13 @@ export const glossary: Term[] = [
   },
   {
     term: 'TCP',
+    lesson: 'tcp-udp',
     kid: 'Posting a letter that needs a signature: slower, but you know it arrived.',
     grownup: 'Transmission Control Protocol: sets up a connection and makes sure data arrives complete and in order. Used by the web, email and SSH.',
   },
   {
     term: 'UDP',
+    lesson: 'tcp-udp',
     kid: 'Throwing paper planes: fast, but some might not land.',
     grownup: 'User Datagram Protocol: sends data without setting up a connection or checking delivery. Used for DNS lookups, calls and streaming.',
   },
