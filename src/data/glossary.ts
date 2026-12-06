@@ -328,6 +328,38 @@ export const glossary: Term[] = [
     grownup: 'Remote Desktop Protocol: Microsoft’s protocol for graphical remote control of a computer. TCP 3389.',
     lesson: 'remote-access',
   },
+  // File transfer
+  {
+    term: 'FTP',
+    kid: 'Carrying your files in an open box past anyone who wants a look.',
+    grownup: 'File Transfer Protocol: the original way to move files between computers. Sends everything, including passwords, unencrypted. TCP 20 and 21.',
+    lesson: 'file-transfer',
+  },
+  {
+    term: 'SFTP',
+    kid: 'A locked tunnel where you can deliver files and also tidy, rename and list them.',
+    grownup: 'SSH File Transfer Protocol: full file management (upload, download, list, rename, delete) inside an SSH connection. TCP 22. Not the same thing as FTPS.',
+    lesson: 'file-transfer',
+  },
+  {
+    term: 'SCP',
+    kid: 'Pushing a locked safe through a secret tube: quick, one copy at a time.',
+    grownup: 'Secure Copy: copies files over SSH. Simple and fast, but only copies. TCP 22.',
+    lesson: 'file-transfer',
+  },
+  {
+    term: 'FTPS',
+    kid: 'The old FTP postman, now with a locked briefcase and an official badge.',
+    grownup: 'FTP Secure: classic FTP with TLS encryption added. TCP 989 and 990, or 21 when it upgrades to TLS partway through.',
+    lesson: 'file-transfer',
+  },
+  {
+    term: 'Managed file transfer',
+    aliases: ['MFT'],
+    kid: 'A post office for company files, with tracking, rules and a record of every parcel.',
+    grownup: 'Software that runs secure file exchange between organisations at scale, with automation, access control, encryption and audit logs. Examples: Progress MOVEit, Fortra GoAnywhere, Kiteworks.',
+    lesson: 'file-transfer',
+  },
   {
     term: 'Privileged access management',
     aliases: ['PAM'],
