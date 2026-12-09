@@ -73,7 +73,7 @@ const fmtScore = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 const quizCount = lessons.reduce((n, l) => n + (l.data.quiz?.length ?? 0), 0);
 const cta = 'Start the first lesson';
 ---
-<Base title="ELI10 Cyber" description="Every security idea explained three ways: like you're 10, like a grown-up, and why a buyer cares. Walk a company's defences from the street to the vault, one short lesson at a time.">
+<Base title="ELI10 Cyber" image="/images/og/home.jpg" description="Every security idea explained three ways: like you're 10, like a grown-up, and why a buyer cares. Walk a company's defences from the street to the vault, one short lesson at a time.">
   <Fragment slot="head">
     <link rel="stylesheet" href="/scrollcraft/scrollcraft.css" />
     <link rel="preload" as="image" href="/home/scene.webp" media="(min-width: 861px)" />
