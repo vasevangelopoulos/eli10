@@ -1,25 +1,32 @@
 ---
+// Homepage: a scroll-story built on the scroll-craft engine (MIT, Nate Herk).
+// Brief: /scrollcraft BRIEF.md. Lessons are untouched; only this page uses the engine.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import LessonCard from '../components/LessonCard.astro';
+import { thumbFor } from '../lib/thumbs';
+import { glossary } from '../data/glossary';
 
 const lessons = (await getCollection('lessons', ({ data }) => !data.draft)).sort((a, b) => a.data.number - b.data.number);
-const latest = [...lessons].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || b.data.number - a.data.number).slice(0, 3);
+const byId = new Map(lessons.map((l) => [l.id, l]));
 const news = (await getCollection('news', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const story = news[0];
 const first = lessons[0];
+const newest = [...lessons].sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || b.data.number - a.data.number)[0];
 
-// One example per published lesson. The homepage picks one per day; "Show me another" cycles.
-const score = (b?: { budget: number; pain: number; pressure: number; owner: number }) => (b ? b.budget + b.pain + b.pressure + b.owner : null);
+type Score = { budget: number; pain: number; pressure: number; owner: number; pitch?: string; verdict: string };
+const total = (b?: Score) => (b ? b.budget + b.pain + b.pressure + b.owner : null);
+const shortTitle = (t: string) => t.split(':')[0];
+
+// The three-way switch (the "turn" act): one real example per lesson.
 const examples = lessons
   .filter((l) => l.data.grownLiner)
   .map((l) => ({
     href: `/lessons/${l.id}/`,
-    name: l.data.title.split(':')[0],
+    name: shortTitle(l.data.title),
     kid: l.data.oneLiner,
     grown: l.data.grownLiner!,
     buyer: l.data.buyerScore ? (l.data.buyerScore.pitch ?? l.data.buyerScore.verdict) : '',
-    score: score(l.data.buyerScore),
+    score: total(l.data.buyerScore as Score | undefined),
   }));
 const ex = examples[0];
 const levels = [
@@ -27,87 +34,259 @@ const levels = [
   { id: 'grown', label: 'Grown-up' },
   { id: 'buyer', label: 'Why a buyer cares' },
 ] as const;
+
+// The defences map (the peak): from the street outside to the vault. Stops are lesson ids.
+const zoneDefs = [
+  { id: 'street', name: 'The street outside', line: 'Where everything arrives from: addresses, names and the rules of the road.', topics: ['ip-addressing', 'tcp-udp', 'dns', 'dnssec'] },
+  { id: 'gate', name: 'The front gate', line: 'What gets in, and what stays outside.', topics: ['routers-acls', 'firewalls', 'utm', 'nat'] },
+  { id: 'courtyard', name: 'The courtyard', line: 'The part the public can reach, kept apart from everything else.', topics: ['screened-subnet', 'email-auth', 'file-transfer'] },
+  { id: 'building', name: 'Inside the building', line: 'How the office network actually runs, day to day.', topics: ['switches', 'network-loops', 'dhcp-ntp', 'voip'] },
+  { id: 'keys', name: 'The keys to the vault', line: 'Who you are, and how the admins get in.', topics: ['directory-services', 'remote-access'] },
+];
+const placed = new Set(zoneDefs.flatMap((z) => z.topics));
+const leftovers = lessons.filter((l) => !placed.has(l.id)).map((l) => l.id);
+if (leftovers.length) zoneDefs[zoneDefs.length - 1].topics.push(...leftovers);
+const zones = await Promise.all(
+  zoneDefs.map(async (z) => ({
+    ...z,
+    stops: (
+      await Promise.all(
+        z.topics.map(async (t) => {
+          const l = byId.get(t);
+          if (!l) return null;
+          return { href: `/lessons/${l.id}/`, topic: l.data.topic, number: l.data.number, name: shortTitle(l.data.title), score: total(l.data.buyerScore as Score | undefined), thumb: await thumbFor(l.id) };
+        }),
+      )
+    ).filter(Boolean) as { href: string; topic: string; number: number; name: string; score: number | null; thumb: Awaited<ReturnType<typeof thumbFor>> }[],
+  })),
+);
+
+// What buyers pay for (the range act): the highest real buyer scores.
+const selling = lessons
+  .filter((l) => l.data.buyerScore)
+  .map((l) => ({ href: `/lessons/${l.id}/`, name: shortTitle(l.data.title), score: total(l.data.buyerScore as Score)!, pitch: (l.data.buyerScore as Score).pitch ?? (l.data.buyerScore as Score).verdict }))
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 6);
+const fmtScore = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+// Real numbers only.
+const quizCount = lessons.reduce((n, l) => n + (l.data.quiz?.length ?? 0), 0);
+const cta = 'Start the first lesson';
 ---
-<Base title="ELI10 Cyber" description="Cybersecurity explained three ways: like you're 10, like a grown-up, and why a buyer cares. For people moving into security mid-career.">
-  <section class="hero wrap">
-    <div class="hero-intro">
-      <h1>Every security idea, explained three&nbsp;ways.</h1>
-      <p class="lead muted">For people moving into cybersecurity mid-career. Start simple, get precise, then learn why companies pay for it.</p>
-    </div>
+<Base title="ELI10 Cyber" description="Every security idea explained three ways: like you're 10, like a grown-up, and why a buyer cares. Walk a company's defences from the street to the vault, one short lesson at a time.">
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/scrollcraft/scrollcraft.css" />
+    <link rel="preload" as="image" href="/home/scene.webp" media="(min-width: 861px)" />
+    <link rel="preload" as="image" href="/home/scene-m.webp" media="(max-width: 860px)" />
+  </Fragment>
 
-    <div class="switch" data-level="kid">
-      <div class="switch-tabs" role="tablist" aria-label="Explain it">
-        {levels.map((l, i) => (
-          <button type="button" role="tab" id={`tab-${l.id}`} aria-controls="switch-panel" aria-selected={i === 0 ? 'true' : 'false'} data-level={l.id}>{l.label}</button>
-        ))}
-      </div>
-      <div class="switch-panel" id="switch-panel" role="tabpanel" aria-live="polite" aria-labelledby="tab-kid">
-        <div class="switch-meta">
-          <p class="switch-topic small muted">Today’s example: <a data-ex="link" href={ex?.href}>{ex?.name}</a></p>
-          <button type="button" class="shuffle small" data-ex="next">Show me another <span aria-hidden="true">↻</span></button>
+  <!-- 1 · RECOGNITION: the gate. Pinned, four planes at different rates. -->
+  <section class="gate" data-sc-act="pin" data-sc-span="1.8" aria-labelledby="gate-title">
+    <div data-sc-stage class="gate__stage">
+      <picture class="gate__plate" data-sc-parallax="0.04">
+        <source media="(max-width: 860px)" srcset="/home/scene-m.webp" />
+        <img src="/home/scene.webp" srcset="/home/scene.webp 1920w, /home/scene-2x.webp 2720w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" />
+      </picture>
+      <div class="gate__copy" data-sc-cue="0 0.62 0">
+        <h1 id="gate-title" data-sc-kinetic="words">Every security idea, explained three&nbsp;ways.</h1>
+        <p class="gate__lead">Start simple, get precise, then see why companies pay for it. One short illustrated lesson at a time.</p>
+        <div class="gate__cta">
+          {first && <a class="btn btn-primary" href={`/lessons/${first.id}/`}>{cta}</a>}
+          <a class="btn gate__ghost" href="#route">Walk the map</a>
         </div>
-        {levels.map((l, i) => (
-          <p class="switch-text" data-for={l.id} data-ex={l.id} hidden={i !== 0}>{ex?.[l.id]}</p>
-        ))}
-        <p class="switch-score small" data-for="buyer" hidden>Buyer score <strong data-ex="score">{ex?.score}</strong>/10 · <a href="/selling-points/">all selling points</a></p>
+      </div>
+      <img class="gate__guard" data-sc-parallax="0.04" src="/home/guard.webp" alt="" width="612" height="1200" />
+      <p class="gate__second" data-sc-cue="0.42">Come in through the gate. Finish at the&nbsp;vault.</p>
+      <img class="gate__hedge" data-sc-parallax="-0.34" src="/home/hedge.webp" alt="" width="2400" height="563" />
+    </div>
+  </section>
+
+  <!-- 2 · TURN: the live three-way switch. Deliberately still. -->
+  <section class="turn" data-sc-act="flow" aria-labelledby="turn-title">
+    <div class="wrap turn__inner">
+      <div class="turn__intro">
+        <h2 id="turn-title">One idea. Three&nbsp;levels.</h2>
+        <p class="muted">Tap through. The same concept, told to a ten-year-old, to a professional, and to the person signing the cheque.</p>
+      </div>
+      <div class="switch" data-level="kid">
+        <div class="switch-tabs" role="tablist" aria-label="Explain it">
+          {levels.map((l, i) => (
+            <button type="button" role="tab" id={`tab-${l.id}`} aria-controls="switch-panel" aria-selected={i === 0 ? 'true' : 'false'} data-level={l.id}>{l.label}</button>
+          ))}
+        </div>
+        <div class="switch-panel" id="switch-panel" role="tabpanel" aria-live="polite" aria-labelledby="tab-kid">
+          <div class="switch-meta">
+            <p class="switch-topic small muted">Today’s example: <a data-ex="link" href={ex?.href}>{ex?.name}</a></p>
+            <button type="button" class="shuffle small" data-ex="next">Show me another <span aria-hidden="true">↻</span></button>
+          </div>
+          {levels.map((l, i) => (
+            <p class="switch-text" data-for={l.id} data-ex={l.id} hidden={i !== 0}>{ex?.[l.id]}</p>
+          ))}
+          <p class="switch-score small" data-for="buyer" hidden>Buyer score <strong data-ex="score">{ex?.score}</strong>/10 · <a href="/selling-points/">all selling points</a></p>
+        </div>
+      </div>
+      <script type="application/json" id="examples" set:html={JSON.stringify(examples)} />
+      <p class="turn__fresh small">
+        {newest && <span>Newest lesson: <a href={`/lessons/${newest.id}/`}>{shortTitle(newest.data.title)}</a></span>}
+        {story && <span>In the news, explained: <a href={`/news/${story.id}/`}>{story.data.title}</a></span>}
+      </p>
+    </div>
+  </section>
+
+  <!-- 3 · SUBSTANCE (the peak): the defences map draws itself as you scroll,
+       and remembers which stops you have finished. Signature move. -->
+  <section class="route" id="route" aria-labelledby="route-title">
+    <div class="wrap">
+      <header class="route__head">
+        <h2 id="route-title">Walk in from the street to the&nbsp;vault.</h2>
+        <p>Every stop is one lesson. Scroll, and the map draws itself. Stops you’ve finished stay ticked.</p>
+      </header>
+      <div class="route__body">
+        <svg class="route__line" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="route__track" d="M20 0 C 36 80, 4 160, 20 240 S 36 400, 20 480 S 4 640, 20 720 S 36 880, 20 1000" vector-effect="non-scaling-stroke" />
+        </svg>
+        <svg class="route__line route__line--ink" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="route__ink" d="M20 0 C 36 80, 4 160, 20 240 S 36 400, 20 480 S 4 640, 20 720 S 36 880, 20 1000" vector-effect="non-scaling-stroke" />
+        </svg>
+        <ol class="zones">
+          {zones.map((z) => (
+            <li class="zone" data-zone={z.id}>
+              <span class="zone__node" aria-hidden="true"></span>
+              <h3>{z.name}</h3>
+              <p class="zone__line">{z.line}</p>
+              <ul class="stops">
+                {z.stops.map((s) => (
+                  <li>
+                    <a class="stop" href={s.href} data-topic={s.topic}>
+                      <span class="stop__thumb">
+                        {s.thumb && <img src={s.thumb.src} srcset={s.thumb.srcset} sizes="(max-width: 640px) 44vw, 220px" width={s.thumb.width} height={s.thumb.height} alt="" loading="lazy" decoding="async" />}
+                        <span class="stop__tick" hidden>✓ Learned</span>
+                      </span>
+                      <span class="stop__name">{s.name}</span>
+                      {s.score !== null && <span class="stop__score small">Buyer score {fmtScore(s.score)}/10</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+          <li class="zone zone--vault" data-zone="vault">
+            <span class="zone__node" aria-hidden="true"></span>
+            <h3>The vault</h3>
+            <p class="zone__line">Everything worth protecting. <span class="vault__progress" data-progress hidden>You’ve finished <strong data-learned>0</strong> of {lessons.length} lessons.</span></p>
+          </li>
+        </ol>
       </div>
     </div>
-    <script type="application/json" id="examples" set:html={JSON.stringify(examples)} />
+  </section>
 
-    <div class="cta">
-      {first && <a class="btn btn-primary" href={`/lessons/${first.id}/`}>Start the first lesson</a>}
-      <a class="btn" href="/map/">Open the learning map</a>
+  <!-- 4 · RANGE: what buyers pay for. Lateral rail, real scores. -->
+  <section class="sell" aria-labelledby="sell-title">
+    <div class="sell__stage">
+      <div class="sell__rail" tabindex="0" aria-label="Highest buyer scores">
+        <div class="sell__lead">
+          <h2 id="sell-title">What companies actually pay&nbsp;for.</h2>
+          <p>Every lesson ends with a buyer score out of 10: budget, pain, pressure and who owns it. These score highest so far.</p>
+          <a class="sell__all" href="/selling-points/">All selling points</a>
+        </div>
+        {selling.map((s) => (
+          <a class="pitch" href={s.href}>
+            <span class="pitch__score"><span data-sc-count={`0 ${fmtScore(s.score)}`} data-sc-count-ms="900">{fmtScore(s.score)}</span><small>/10</small></span>
+            <span class="pitch__name">{s.name}</span>
+            <span class="pitch__line">{s.pitch}</span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
-  {story && (
-    <section class="wrap">
-      <a class="story-card" href={`/news/${story.id}/`}>
-        <span class="sc-tag small">In the news, explained</span>
-        <span class="sc-title">{story.data.title}</span>
-        <span class="sc-line muted">{story.data.oneLiner}</span>
-        <span class="sc-more small">Read the story →</span>
-      </a>
-    </section>
-  )}
-
-  {latest.length > 0 && (
-    <section class="wrap">
-      <h2>New on the site</h2>
-      <ol class="lcards">
-        {latest.map((l) => <li><LessonCard lesson={l} /></li>)}
-      </ol>
-      <p class="all-link"><a class="btn" href="/lessons/">See all {lessons.length} lessons</a></p>
-    </section>
-  )}
-
-  <section class="wrap story">
-    <h2>Why I’m writing this</h2>
-    <div class="measure">
-      <p>I’ve spent seven years in digital advertising, at Meta, GroupM and Sportradar. Now I’m learning security from scratch, and the fastest way I’ve found to understand a protocol is to explain it to a ten-year-old, then draw it.</p>
-      <p>Every lesson here is one of those explanations, checked against official sources, with the commercial view added for anyone coming from sales, marketing or account management.</p>
-      <p><a href="/about/">Read more about me</a></p>
+  <!-- 5 · TRUST: who wrote this. Still and personal. -->
+  <section class="author" data-sc-act="flow" aria-labelledby="author-title">
+    <div class="wrap author__inner" data-sc-in>
+      <h2 id="author-title">Written by a seller, checked like an&nbsp;engineer.</h2>
+      <div class="author__text">
+        <p>I’m Vas. I spent seven years in digital advertising at Meta, GroupM and Sportradar, closing and growing enterprise deals. Now I’m studying for CompTIA Security+, and the fastest way I’ve found to understand a protocol is to explain it to a ten-year-old, then draw it.</p>
+        <p>Every lesson is checked against official sources and real incidents, then given the commercial view: what the risk costs, who owns it, and what gets bought.</p>
+        <p class="author__facts small"><span>{lessons.length} lessons</span><span>{glossary.length} glossary terms</span><span>{quizCount} quiz questions</span></p>
+        <p><a href="/about/">More about me</a> · <a href="https://www.linkedin.com/in/vevangelopoulos" rel="me noopener" target="_blank">Follow on LinkedIn</a></p>
+      </div>
     </div>
   </section>
+
+  <!-- 6 · COMMITMENT: the gate again, one action. -->
+  <section class="close" data-sc-act="pin" data-sc-span="1.1" aria-labelledby="close-title">
+    <div data-sc-stage class="close__stage">
+      <div class="close__inner">
+        <h2 id="close-title">Start at the gate.</h2>
+        <p>Lesson 1 takes about five minutes. The vault can wait.</p>
+        <div class="close__cta">
+          {first && <a class="btn btn-primary close__btn" href={`/lessons/${first.id}/`} data-sc-magnet="0.22">{cta}</a>}
+          <a class="btn" href="/map/">Open the learning map</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline src="/scrollcraft/scrollcraft.js"></script>
+  <script is:inline>window.ScrollCraft && ScrollCraft.mount(document.getElementById('main'));</script>
 </Base>
 
 <style>
-  .hero { padding-top: 8px; padding-bottom: 24px; display: grid; gap: 0 56px; }
-  @media (min-width: 1000px) {
-    .hero { grid-template-columns: 1fr 1.05fr; align-items: center; }
-    .hero-intro { grid-column: 1; grid-row: 1 / span 2; }
-    .switch { grid-column: 2; grid-row: 1; }
-    .cta { grid-column: 2; grid-row: 2; }
+  /* Theme the engine with the site's own tokens: one system, not two. */
+  :global(:root) {
+    --sc-canvas: var(--paper);
+    --sc-surface: var(--surface);
+    --sc-ink: var(--ink);
+    --sc-ink-soft: var(--ink-2);
+    --sc-accent: var(--marker);
+    --sc-accent-ink: var(--marker-ink);
+    --sc-font-display: 'Recursive', system-ui, sans-serif;
+    --sc-font-text: 'Recursive', system-ui, sans-serif;
   }
-  .hero h1 { max-width: 14ch; font-size: clamp(2.5rem, 8.5vw, 4.6rem); font-weight: 900; }
-  .lead { font-size: 1.2rem; margin: 1.1rem 0 2rem; max-width: 46ch; }
+  :global(body) { font-family: 'Recursive', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; letter-spacing: normal; }
 
-  .switch { max-width: 760px; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); overflow: hidden; }
-  .switch-tabs { display: flex; border-bottom: 2px solid var(--ink); }
-  .switch-tabs button {
-    flex: 1; font: inherit; font-weight: 700; font-size: 0.95rem; padding: 12px 10px; border: 0; cursor: pointer;
-    background: transparent; color: var(--ink-2);
+  /* ---------- 1 · the gate ---------- */
+  .gate__stage { overflow: hidden; background: #f6dcae; }
+  .gate__plate, .gate__plate img { position: absolute; inset: -4% 0 0 0; width: 100%; height: 104%; object-fit: cover; object-position: 50% 70%; }
+  .gate__copy {
+    position: absolute; z-index: 2; left: max(20px, calc((100vw - 1120px) / 2)); top: 13vh; max-width: min(46rem, 52vw);
   }
+  .gate__copy h1 {
+    font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1.0; font-weight: 900; color: #13233f; max-width: 13ch;
+    font-variation-settings: 'CASL' 1, 'MONO' 0; text-wrap: balance;
+  }
+  .gate__lead { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 600; color: #13233f; max-width: 34ch; margin: 1rem 0 1.4rem;
+    background: rgba(255, 250, 240, 0.82); padding: 0.5rem 0.75rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(19, 35, 63, 0.08); }
+  .gate__cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .gate__ghost { background: rgba(255, 255, 255, 0.85); color: #13233f; border-color: #13233f; }
+  .gate__guard { position: absolute; z-index: 3; left: 47vw; bottom: 9vh; height: 52vh; width: auto; pointer-events: none; filter: drop-shadow(0 10px 6px rgba(19, 35, 63, 0.18)); }
+  .gate__second {
+    position: absolute; z-index: 3; right: max(20px, calc((100vw - 1120px) / 2)); top: 16vh; max-width: 16ch; margin: 0;
+    font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.1; color: #13233f;
+    font-variation-settings: 'CASL' 1, 'MONO' 0; background: var(--marker); padding: 0.4rem 0.7rem; border-radius: 10px; transform: rotate(-2deg);
+  }
+  .gate__hedge { position: absolute; z-index: 4; left: -2vw; bottom: -6vh; width: 104vw; max-width: none; height: auto; pointer-events: none; }
+
+  @media (max-width: 860px) {
+    .gate__plate img { object-position: 50% 100%; }
+    .gate__copy { left: 20px; right: 20px; top: 9vh; max-width: none; }
+    .gate__copy h1 { font-size: clamp(2.3rem, 10.5vw, 3.2rem); max-width: 12ch; }
+    .gate__lead { font-size: 1rem; max-width: 30ch; }
+    .gate__guard { left: auto; right: 5vw; bottom: 11vh; height: 34vh; }
+    .gate__second { top: auto; bottom: 30vh; left: 20px; right: auto; font-size: 1.25rem; max-width: 13ch; }
+    .gate__hedge { width: 150vw; left: -8vw; bottom: -2vh; }
+  }
+
+  /* ---------- 2 · the switch ---------- */
+  .turn { padding: 3.5rem 0 3rem; }
+  .turn__inner { display: grid; gap: 1.5rem 56px; }
+  @media (min-width: 1000px) { .turn__inner { grid-template-columns: 0.8fr 1.2fr; align-items: center; } .turn__fresh { grid-column: 1 / -1; } }
+  .turn h2 { margin: 0 0 0.6rem; font-size: clamp(1.8rem, 4vw, 2.6rem); font-variation-settings: 'CASL' 1, 'MONO' 0; }
+  .turn__fresh { display: flex; flex-wrap: wrap; gap: 6px 24px; color: var(--ink-2); margin: 0; }
+
+  .switch { max-width: 760px; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); overflow: hidden; box-shadow: 6px 6px 0 var(--marker); }
+  .switch-tabs { display: flex; border-bottom: 2px solid var(--ink); }
+  .switch-tabs button { flex: 1; font: inherit; font-weight: 700; font-size: 0.95rem; padding: 12px 10px; border: 0; cursor: pointer; background: transparent; color: var(--ink-2); }
   .switch-tabs button + button { border-left: 2px solid var(--ink); }
   .switch-tabs button[aria-selected='true'] { background: var(--marker); color: var(--marker-ink); }
   .switch-panel { padding: 22px 26px 26px; min-height: 12.5rem; }
@@ -115,49 +294,98 @@ const levels = [
   .switch-topic { margin: 0; }
   .shuffle { font: inherit; font-weight: 700; background: transparent; color: inherit; border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; opacity: 0.85; }
   .shuffle:hover { opacity: 1; }
-  .shuffle span { display: inline-block; transition: transform .4s ease; }
-  .shuffle:hover span { transform: rotate(180deg); }
   .switch-score { margin: 1rem 0 0; }
   .switch-score strong { background: var(--marker); color: var(--marker-ink); border-radius: 6px; padding: 1px 7px; }
+  .switch-text { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.38; font-weight: 600; margin: 0; }
   .switch-text.swap { animation: swap .35s ease-out; }
   @keyframes swap { from { opacity: 0; transform: translateY(6px); } }
-  @media (prefers-reduced-motion: reduce) { .switch-text.swap, .switch-text { animation: none !important; } }
-  .switch-text {
-    font-size: clamp(1.25rem, 3.2vw, 1.65rem); line-height: 1.38; font-weight: 600; margin: 0;
-  }
-  /* The one deliberate motion: handwriting sharpens into precise type as you go up a level */
-  .switch-text[data-for='grown']:not([hidden]),
-  .switch-text[data-for='buyer']:not([hidden]) { animation: sharpen .6s ease-out; }
-  @keyframes sharpen { from { font-variation-settings: 'CASL' 1, 'MONO' 0; } }
   .switch-text[data-for='kid'] { font-variation-settings: 'CASL' 1, 'MONO' 0; }
   .switch-text[data-for='grown'] { font-variation-settings: 'CASL' 0, 'MONO' 0; font-weight: 500; }
   .switch-text[data-for='buyer'] { font-variation-settings: 'CASL' 0, 'MONO' 0; font-weight: 700; }
   .switch[data-level='buyer'] .switch-panel { background: var(--buyer-bg); color: var(--buyer-ink); }
   .switch[data-level='buyer'] .switch-panel .muted { color: var(--buyer-2); }
   .switch[data-level='buyer'] .switch-panel a { color: var(--buyer-link); }
+  @media (max-width: 560px) { .switch-tabs button { font-size: 0.82rem; padding: 10px 6px; line-height: 1.2; } .switch-panel { padding: 18px; min-height: 15rem; } }
 
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 1.75rem; }
+  /* ---------- 3 · the defences map ---------- */
+  .route { background: var(--buyer-bg); color: var(--buyer-ink); padding: 5rem 0 4rem; margin-top: 2rem; }
+  .route a { color: inherit; }
+  .route__head h2 { margin: 0 0 0.6rem; font-size: clamp(2rem, 5vw, 3.4rem); max-width: 18ch; font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--buyer-ink); }
+  .route__head p { color: var(--buyer-2); max-width: 46ch; font-size: 1.1rem; margin: 0 0 3rem; }
+  .route__body { position: relative; padding-left: 64px; }
+  .route__line { position: absolute; left: 0; top: 0; width: 40px; height: 100%; overflow: visible; }
+  .route__line path { fill: none; stroke-linecap: round; }
+  .route__track { stroke: color-mix(in oklab, var(--buyer-ink) 22%, transparent); stroke-width: 3; stroke-dasharray: 2 12; }
+  .route__ink { stroke: var(--marker); stroke-width: 6; }
+  .route__line--ink { clip-path: inset(0 -20px calc(var(--route-off, 1) * 100%) -20px); }
+  .zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 4.5rem; }
+  .zone { position: relative; opacity: 0.35; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .zone.is-reached { opacity: 1; transform: none; }
+  .zone__node { position: absolute; left: -64px; top: 0.35rem; width: 40px; height: 40px; display: grid; place-items: center; }
+  .zone__node::before { content: ''; width: 22px; height: 22px; border-radius: 50%; border: 4px solid var(--marker); background: var(--buyer-bg); transition: background .3s ease, transform .3s ease; }
+  .zone.is-reached .zone__node::before { background: var(--marker); transform: scale(1.15); }
+  .zone h3 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--buyer-ink); }
+  .zone__line { color: var(--buyer-2); margin: 0.4rem 0 1.25rem; max-width: 52ch; }
+  .stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .stop { display: grid; gap: 6px; text-decoration: none; background: color-mix(in oklab, var(--buyer-ink) 7%, var(--buyer-bg)); border: 2px solid color-mix(in oklab, var(--buyer-ink) 20%, transparent); border-radius: 14px; padding: 10px 10px 12px; height: 100%; transition: transform .15s ease, border-color .15s ease; }
+  .stop:hover, .stop:focus-visible { transform: translate(-2px, -2px); border-color: var(--marker); }
+  .stop__thumb { position: relative; display: block; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; background: #ffffff10; }
+  .stop__thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .stop__tick { position: absolute; left: 8px; top: 8px; background: var(--ok); color: #fff; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
+  .stop__name { font-weight: 800; line-height: 1.25; }
+  .stop__score { color: var(--buyer-2); }
+  .zone--vault h3 { font-size: clamp(2rem, 4.5vw, 3rem); }
+  .vault__progress strong { background: var(--marker); color: var(--marker-ink); border-radius: 6px; padding: 0 6px; }
+  @media (max-width: 640px) {
+    .route__body { padding-left: 44px; }
+    .route__line { width: 28px; }
+    .zone__node { left: -44px; width: 28px; }
+    .stops { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stop__name { font-size: 0.92rem; }
+  }
 
+  /* ---------- 4 · what buyers pay for ---------- */
+  .sell { padding: 4rem 0 3rem; }
+  .sell__rail { display: flex; gap: 22px; padding: 12px max(20px, calc((100vw - 1120px) / 2)) 22px; align-items: stretch; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(20px, calc((100vw - 1120px) / 2)); overscroll-behavior-x: contain; }
+  .sell__rail > * { scroll-snap-align: start; }
+  .sell__rail:focus-visible { outline: 3px solid var(--marker); outline-offset: -3px; }
+  .sell__lead { flex: 0 0 min(30rem, 80vw); align-self: center; }
+  .sell__lead h2 { margin: 0 0 0.75rem; font-size: clamp(1.9rem, 4.5vw, 3rem); font-variation-settings: 'CASL' 1, 'MONO' 0; }
+  .sell__lead p { color: var(--ink-2); }
+  .sell__all { font-weight: 800; color: var(--link); }
+  .pitch { flex: 0 0 min(21rem, 78vw); display: grid; align-content: start; gap: 10px; text-decoration: none; color: var(--ink); background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-l); padding: 22px; box-shadow: 6px 6px 0 var(--marker); }
+  .pitch__score { font-size: 3.2rem; font-weight: 900; line-height: 1; }
+  .pitch__score small { font-size: 1.1rem; color: var(--ink-2); margin-left: 2px; }
+  .pitch__name { font-size: 1.25rem; font-weight: 800; }
+  .pitch__line { color: var(--ink-2); }
 
-  .story { margin-top: 1rem; }
-  .all-link { margin-top: 1.5rem; }
-  .story-card { display: grid; gap: 8px; max-width: 860px; margin: 1rem 0 0.5rem; padding: 20px 22px; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); text-decoration: none; color: var(--ink); box-shadow: 6px 6px 0 var(--marker); transition: transform .15s, box-shadow .15s; }
-  .story-card:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--marker); }
-  .sc-tag { justify-self: start; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; background: var(--marker); color: var(--marker-ink); padding: 3px 10px; border-radius: 999px; }
-  .sc-title { font-weight: 800; font-size: clamp(1.3rem, 3.5vw, 1.7rem); line-height: 1.25; }
-  .sc-more { font-weight: 750; color: var(--link); }
-  @media (prefers-reduced-motion: reduce) { .story-card { transition: none; } .story-card:hover { transform: none; } }
+  /* ---------- 5 · author ---------- */
+  .author { padding: 4.5rem 0; }
+  .author__inner { display: grid; gap: 1rem 56px; }
+  @media (min-width: 1000px) { .author__inner { grid-template-columns: 0.9fr 1.1fr; } }
+  .author h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); max-width: 16ch; font-variation-settings: 'CASL' 1, 'MONO' 0; }
+  .author__text p { margin: 0 0 1rem; max-width: 58ch; }
+  .author__facts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .author__facts span { border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 12px; font-weight: 700; }
 
-  @media (max-width: 560px) {
-    .switch-tabs button { font-size: 0.82rem; padding: 10px 6px; line-height: 1.2; }
-    .switch-panel { padding: 18px; min-height: 15rem; }
+  /* ---------- 6 · close ---------- */
+  .close__stage { display: grid; place-items: center; text-align: center; background: var(--marker); color: var(--marker-ink); }
+  .close__inner { padding: 0 20px; }
+  .close h2 { margin: 0; font-size: clamp(2.8rem, 9vw, 6.5rem); font-weight: 900; font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--marker-ink); }
+  .close p { font-size: 1.2rem; font-weight: 600; margin: 1rem 0 1.75rem; }
+  .close__cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .close__btn { font-size: 1.15rem; padding: 14px 26px; }
+  .close .btn:not(.btn-primary) { background: transparent; color: var(--marker-ink); border-color: var(--marker-ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zone { opacity: 1; transform: none; transition: none; }
+    .route__line--ink { clip-path: none; }
+    .switch-text.swap { animation: none; }
   }
 </style>
 
 <script>
-  import { markLearned } from '../scripts/learned-ticks';
-  markLearned();
-
+  // ---- The three-way switch (unchanged behaviour from the old homepage) ----
   document.querySelectorAll<HTMLElement>('.switch').forEach((sw) => {
     const tabs = Array.from(sw.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panel = sw.querySelector('[role="tabpanel"]')!;
@@ -182,15 +410,12 @@ const levels = [
         select(tabs[(i + dir + tabs.length) % tabs.length].dataset.level!, true);
       });
     });
-
-    // Rotating example: one per day, and a button to cycle through the rest
     type Ex = { href: string; name: string; kid: string; grown: string; buyer: string; score: number | null };
     let list: Ex[] = [];
     try { list = JSON.parse(document.getElementById('examples')?.textContent || '[]'); } catch {}
     if (!list.length) return;
     const get = (k: string) => sw.querySelector<HTMLElement>(`[data-ex="${k}"]`)!;
-    const day = Math.floor(Date.now() / 86400000);
-    let idx = day % list.length;
+    let idx = Math.floor(Date.now() / 86400000) % list.length;
     const show = (animate: boolean) => {
       const e = list[idx];
       const link = get('link') as HTMLAnchorElement;
@@ -199,10 +424,52 @@ const levels = [
         const p = get(k); p.textContent = e[k];
         if (animate) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); }
       });
-      const sc = get('score');
-      sc.textContent = e.score == null ? '–' : String(e.score);
+      get('score').textContent = e.score === null ? '–' : String(e.score);
     };
     show(false);
     get('next').addEventListener('click', () => { idx = (idx + 1) % list.length; show(true); });
   });
+
+  // ---- Signature move: the defences map draws itself and remembers you ----
+  const route = document.querySelector<HTMLElement>('.route__body');
+  if (route) {
+    let learned: string[] = [];
+    try { learned = JSON.parse(localStorage.getItem('eli10:learned') || '[]'); } catch {}
+    let n = 0;
+    route.querySelectorAll<HTMLElement>('.stop[data-topic]').forEach((s) => {
+      if (learned.includes(s.dataset.topic!)) { s.querySelector<HTMLElement>('.stop__tick')!.hidden = false; n++; }
+    });
+    if (n > 0) {
+      const prog = route.querySelector<HTMLElement>('[data-progress]');
+      const count = route.querySelector<HTMLElement>('[data-learned]');
+      if (prog && count) { count.textContent = String(n); prog.hidden = false; }
+    }
+
+    const zones = Array.from(route.querySelectorAll<HTMLElement>('.zone'));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      zones.forEach((z) => z.classList.add('is-reached'));
+      route.style.setProperty('--route-off', '0');
+    } else {
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const r = route.getBoundingClientRect();
+        const vh = innerHeight;
+        // The pen sits 62% down the screen: the line reaches what you are reading.
+        const pen = vh * 0.62 - r.top;
+        const p = Math.max(0, Math.min(1, pen / r.height));
+        route.style.setProperty('--route-off', (1 - p).toFixed(4));
+        for (const z of zones) {
+          const zTop = z.offsetTop;
+          const reached = pen >= zTop - 8;
+          if (z.classList.contains('is-reached') !== reached) z.classList.toggle('is-reached', reached);
+        }
+      };
+      const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll, { passive: true });
+      update();
+    }
+  }
 </script>
