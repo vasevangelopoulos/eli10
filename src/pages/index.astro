@@ -174,6 +174,7 @@ const cta = 'Start the first lesson';
             <span class="zone__node" aria-hidden="true"></span>
             <h3>The vault</h3>
             <p class="zone__line">Everything worth protecting. <span class="vault__progress" data-progress hidden>You’ve finished <strong data-learned>0</strong> of {lessons.length} lessons.</span></p>
+            <img class="vault__art" src="/home/vault.webp" srcset="/home/vault-960.webp 960w, /home/vault.webp 1600w" sizes="(max-width: 1000px) 90vw, 900px" width="1600" height="900" loading="lazy" decoding="async" alt="The vault door swung open at the end of the road, shelves of files and a server rack glowing inside, and the friendly guard giving a thumbs up." />
           </li>
         </ol>
       </div>
@@ -336,6 +337,7 @@ const cta = 'Start the first lesson';
   .stop__score { color: var(--buyer-2); }
   .zone--vault h3 { font-size: clamp(2rem, 4.5vw, 3rem); }
   .vault__progress strong { background: var(--marker); color: var(--marker-ink); border-radius: 6px; padding: 0 6px; }
+  .vault__art { display: block; width: 100%; max-width: 900px; height: auto; margin-top: 0.5rem; border: 3px solid var(--marker); border-radius: 18px; box-shadow: 8px 8px 0 color-mix(in oklab, var(--marker) 35%, transparent); }
   @media (max-width: 640px) {
     .route__body { padding-left: 44px; }
     .route__line { width: 28px; }
