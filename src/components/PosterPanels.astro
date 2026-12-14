@@ -51,11 +51,11 @@ const data = panels.map((p, i) => ({ ...p, box: boxes[i] }));
   }
   .poster-hot::after {
     content: attr(data-label); position: absolute; left: 50%; bottom: 14%; transform: translate(-50%, 6px);
-    background: var(--marker); color: var(--marker-ink); font: inherit; font-weight: 750; font-size: 0.85rem;
+    background: var(--marker); color: var(--marker-ink); font: inherit; font-weight: 750; font-size: var(--fs-sm);
     padding: 5px 12px; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none;
     box-shadow: 0 2px 0 rgba(19,35,63,.35);
   }
-  .poster-hot:hover, .poster-hot:focus-visible { outline-color: var(--marker); background: rgba(255, 216, 77, 0.12); }
+  .poster-hot:hover, .poster-hot:focus-visible { outline-color: var(--marker); background: var(--marker-soft); }
   .poster-hot:hover::after, .poster-hot:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
   /* A gentle one-time hint that the panels are tappable */
   .poster.hint .poster-hot { animation: hot-hint 1.6s ease-in-out 0.6s 1; }
@@ -65,7 +65,7 @@ const data = panels.map((p, i) => ({ ...p, box: boxes[i] }));
   @keyframes hot-hint { 0%, 100% { outline-color: transparent; } 40% { outline-color: var(--marker); } }
 
   .panel-sheet { width: min(760px, 100vw); max-width: 100vw; max-height: 100dvh; padding: 0; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); overflow: hidden; }
-  .panel-sheet::backdrop { background: rgba(9, 16, 30, 0.65); }
+  .panel-sheet::backdrop { background: var(--scrim); }
   .ps-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
   .ps-count { font-weight: 700; color: var(--ink-2); }
   .ps-nav { display: flex; gap: 6px; }
@@ -76,11 +76,11 @@ const data = panels.map((p, i) => ({ ...p, box: boxes[i] }));
   .ps-track::-webkit-scrollbar { display: none; }
   .ps-card { flex: 0 0 100%; scroll-snap-align: start; padding: 16px 18px 20px; box-sizing: border-box; }
   .ps-crop { width: 100%; border-radius: 10px; background-repeat: no-repeat; border: 1px solid var(--rule); }
-  .ps-card h3 { margin: 1rem 0 0.4rem; display: flex; align-items: center; gap: 10px; font-size: 1.3rem; }
-  .ps-n { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--marker); color: var(--marker-ink); font-size: 1rem; flex-shrink: 0; }
-  .ps-card p { margin: 0 0 1rem; font-size: 1.08rem; line-height: 1.55; }
+  .ps-card h3 { margin: 1rem 0 0.4rem; display: flex; align-items: center; gap: 10px; font-size: var(--fs-lg); }
+  .ps-n { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--marker); color: var(--marker-ink); font-size: var(--fs-md); flex-shrink: 0; }
+  .ps-card p { margin: 0 0 1rem; font-size: var(--fs-md); line-height: 1.55; }
   .ps-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-  .ps-swipe { display: none; margin: 1.5rem 0 0 !important; color: var(--ink-2); font-size: 0.9rem !important; }
+  .ps-swipe { display: none; margin: 1.5rem 0 0 !important; color: var(--ink-2); font-size: var(--fs-sm) !important; }
   @media (hover: none) { .ps-swipe { display: block; } }
   .ps-full { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; cursor: pointer; padding: 0; }
   @media (max-width: 640px) {

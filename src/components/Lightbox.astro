@@ -10,10 +10,10 @@
 </dialog>
 
 <style>
-  .lightbox { padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #0b1426; color: #eef3fa; }
-  .lightbox::backdrop { background: rgba(9, 16, 30, 0.6); }
+  .lightbox { padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--night); color: var(--night-ink); }
+  .lightbox::backdrop { background: var(--scrim); }
   .lb-bar { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; z-index: 1; }
-  .lb-close { font: inherit; font-weight: 700; color: #13233f; background: #ffd84d; border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .lb-close { font: inherit; font-weight: 700; color: var(--marker-ink); background: var(--marker); border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .lb-stage { height: calc(100dvh - 56px); overflow: auto; display: grid; place-items: center; padding: 0 12px 12px; }
   .lb-stage img { max-width: 100%; max-height: 100%; cursor: zoom-in; border-radius: 8px; }
   .lightbox.zoomed .lb-stage { place-items: start; }

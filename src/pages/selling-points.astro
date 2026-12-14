@@ -11,7 +11,7 @@ const top = lessons.filter((l) => l.total >= 8);
 const rest = lessons.filter((l) => l.total < 8);
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 ---
-<Base title="Selling points" description="Every security topic scored the way a buyer weighs it: budget, pain, pressure and who owns it. A commercial cheat sheet for anyone who sells, buys or explains security.">
+<Base image="/images/og/page-selling-points.jpg" title="Selling points" description="Every security topic scored the way a buyer weighs it: budget, pain, pressure and who owns it. A commercial cheat sheet for anyone who sells, buys or explains security.">
   <div class="wrap">
     <h1>Selling points</h1>
     <p class="lead muted measure">Every topic on this site, ranked by how much it matters to the people who sign the cheques. The ones scoring 8 or more are where budgets, breaches and board attention meet.</p>
@@ -68,15 +68,15 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 </Base>
 
 <style>
-  .lead { font-size: 1.15rem; margin: 1rem 0 1.5rem; }
+  .lead { font-size: var(--fs-lead); margin: 1rem 0 1.5rem; }
   .rubric { border: 1px solid var(--rule); border-radius: var(--radius-l); padding: 14px 18px; background: var(--surface); }
   .rubric summary { cursor: pointer; font-weight: 700; }
   .rubric ul { padding-left: 1.2rem; }
   .sp-list { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); max-width: 860px; }
   .sp-item { display: grid; grid-template-columns: 4rem 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: start; }
-  .sp-score { font-weight: 900; font-size: 1.8rem; line-height: 1; font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--ink-2); }
+  .sp-score { font-weight: 900; font-size: var(--fs-xl); line-height: 1; font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--ink-2); }
   .sp-top .sp-score { color: var(--marker-ink); background: var(--marker); border-radius: 8px; justify-self: start; padding: 0 8px; }
-  .sp-title { font-weight: 750; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+  .sp-title { font-weight: 750; font-size: var(--fs-lead); color: var(--ink); text-decoration: none; }
   .sp-title:hover { text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 4px; }
   .sp-pitch { margin: 6px 0 4px; font-weight: 600; }
   .sp-verdict { margin: 4px 0 0; }

@@ -77,7 +77,7 @@
 </section>
 
 <style is:global>
-  .pbq h4 { margin: 1.6rem 0 0.6rem; font-size: 1.1rem; }
+  .pbq h4 { margin: 1.6rem 0 0.6rem; font-size: var(--fs-lead); }
   .pbq-map { display: grid; grid-template-columns: 1fr auto 1.2fr; grid-template-areas: 'edge router dmz' 'office office office'; gap: 14px; align-items: center; margin: 1.2rem 0; }
   .pbq-map .edge { grid-area: edge; display: grid; gap: 10px; }
   .pbq-map .router { grid-area: router; }
@@ -93,8 +93,8 @@
   .zone { border: 2px dashed var(--rule); border-radius: 14px; padding: 10px 12px; background: var(--paper); }
   .zone.internet { border-style: solid; }
   .zone-pair { display: grid; gap: 10px; }
-  .zone-name { margin: 0 0 8px; font-weight: 750; font-size: .9rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .zone-name .mono { font-weight: 400; color: var(--ink-2); font-size: .8rem; }
+  .zone-name { margin: 0 0 8px; font-weight: 750; font-size: var(--fs-sm); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .zone-name .mono { font-weight: 400; color: var(--ink-2); font-size: var(--fs-xs); }
   .servers { margin: 0; color: var(--ink-2); }
   .hosts { display: grid; gap: 8px; }
   .host { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
@@ -106,19 +106,19 @@
   .router { display: flex; flex-direction: column; align-items: center; padding: 14px 16px; border-radius: 18px; justify-content: center; border: 2px solid var(--ink); background: var(--surface); text-align: center; min-width: 150px; }
   .pbq-console { border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; }
   .cmds { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: var(--paper-2); border-bottom: 2px solid var(--ink); }
-  .cmds button { font: inherit; font-size: .82rem; font-variation-settings: 'CASL' 0, 'MONO' 1; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .cmds button { font: inherit; font-size: var(--fs-xs); font-variation-settings: 'CASL' 0, 'MONO' 1; padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
   .cmds button:hover { background: var(--marker); color: var(--marker-ink); }
-  .term { margin: 0; padding: 14px; min-height: 9.5em; background: #0b1426; color: #d7e3f4; font-size: .85rem; line-height: 1.5; white-space: pre-wrap; border-radius: 0; }
-  .term .ok { color: #7be0a8; }
-  .term .bad { color: #ff9b8f; }
-  .term .muted { color: #8ea3c0; }
+  .term { --term-ink: #d7e3f4; --term-ok: #7be0a8; --term-bad: #ff9b8f; --term-dim: #8ea3c0; margin: 0; padding: 14px; min-height: 9.5em; background: var(--night); color: var(--term-ink); font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; border-radius: 0; }
+  .term .ok { color: var(--term-ok); }
+  .term .bad { color: var(--term-bad); }
+  .term .muted { color: var(--term-dim); }
   .acl-edit-wrap { overflow-x: auto; }
-  .acl-edit { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
-  .acl-edit th { text-align: left; font-size: .78rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 6px; }
+  .acl-edit { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); min-width: 560px; }
+  .acl-edit th { text-align: left; font-size: var(--fs-xs); color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 6px; }
   .acl-edit td { padding: 6px; border-bottom: 1px solid var(--rule); }
   .acl-edit tfoot td { color: var(--ink-2); border-bottom: 0; }
-  .acl-edit select { font: inherit; font-size: .85rem; font-variation-settings: 'CASL' 0, 'MONO' 1; padding: 5px 6px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); max-width: 100%; }
-  .acl-edit tr.changed select.diff { background: rgba(255, 216, 77, .35); }
+  .acl-edit select { font: inherit; font-size: var(--fs-sm); font-variation-settings: 'CASL' 0, 'MONO' 1; padding: 5px 6px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); max-width: 100%; }
+  .acl-edit tr.changed select.diff { background: var(--marker-soft); }
   .pbq .acl-run { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
   .pbq-reset { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; cursor: pointer; padding: 0; }
   .acl-edit .rn { font-weight: 700; color: var(--ink-2); white-space: nowrap; }
@@ -129,7 +129,7 @@
     .acl-edit tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
     .acl-edit tbody td { border: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
     .acl-edit tbody td.rn { grid-column: 1 / -1; }
-    .acl-edit tbody td[data-label]::before { content: attr(data-label); font-size: .72rem; color: var(--ink-2); font-weight: 700; }
+    .acl-edit tbody td[data-label]::before { content: attr(data-label); font-size: var(--fs-xs); color: var(--ink-2); font-weight: 700; }
     .acl-edit tbody td[data-label="Source"], .acl-edit tbody td[data-label="Destination"] { grid-column: 1 / -1; }
     .acl-edit select { width: 100%; }
     .acl-edit tfoot tr { display: block; padding-top: 8px; }
@@ -138,7 +138,7 @@
   .pbq-result { margin-top: 1rem; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--ink); }
   .pbq-result.pass { background: var(--marker); color: var(--marker-ink); border-color: var(--marker); }
   .pbq-result ul { margin: 8px 0 0; padding-left: 1.2rem; }
-  .pbq-result .score { font-weight: 800; font-size: 1.15rem; margin: 0; }
+  .pbq-result .score { font-weight: 800; font-size: var(--fs-lead); margin: 0; }
   @media (max-width: 720px) {
     .pbq-map { grid-template-columns: 1fr; grid-template-areas: 'edge' 'router' 'dmz' 'office'; }
     .pbq-map .office .hosts { grid-template-columns: 1fr; }

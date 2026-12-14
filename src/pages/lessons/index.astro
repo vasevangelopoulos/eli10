@@ -5,7 +5,7 @@ import LessonCard from '../../components/LessonCard.astro';
 
 const lessons = (await getCollection('lessons', ({ data }) => !data.draft)).sort((a, b) => a.data.number - b.data.number);
 ---
-<Base title="Lessons" description="Every ELI10 Cyber lesson: one security idea at a time, explained simply, then properly, then commercially.">
+<Base image="/images/og/page-lessons.jpg" title="Lessons" description="Every ELI10 Cyber lesson: one security idea at a time, explained simply, then properly, then commercially.">
   <div class="wrap">
     <h1>Lessons</h1>
     <p class="lead muted measure">One idea per lesson, in the order I’m learning them, from number 01 up. Each starts simple, gets precise, and ends with why companies pay for it.</p>
@@ -20,7 +20,7 @@ const lessons = (await getCollection('lessons', ({ data }) => !data.draft)).sort
 </Base>
 
 <style>
-  .lead { font-size: 1.15rem; margin: 1rem 0 2rem; }
+  .lead { font-size: var(--fs-lead); margin: 1rem 0 2rem; }
   .progress { max-width: 860px; margin: 0 0 1.5rem; }
   .progress p { margin: 0 0 6px; }
   .p-bar { height: 10px; border-radius: 999px; background: var(--paper-2); overflow: hidden; border: 1px solid var(--rule); }

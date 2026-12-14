@@ -8,7 +8,7 @@ const lessons = await getCollection('lessons', ({ data }) => !data.draft);
 const byTopic = new Map(lessons.map((l) => [l.data.topic, l]));
 const total = domains.reduce((n, d) => n + d.topics.length, 0);
 ---
-<Base title="Learning map" description="The whole Security+ SY0-701 syllabus as one map. Tick topics off as you learn them.">
+<Base image="/images/og/page-map.jpg" title="Learning map" description="The whole Security+ SY0-701 syllabus as one map. Tick topics off as you learn them.">
   <div class="wrap">
     <h1>Learning map</h1>
     <p class="muted lead measure">The five areas of the Security+ exam, one topic at a time. Tick topics off as you learn them. Your progress is saved on this device only.</p>
@@ -50,30 +50,30 @@ const total = domains.reduce((n, d) => n + d.topics.length, 0);
 </Base>
 
 <style>
-  .lead { font-size: 1.15rem; margin: 1rem 0 0; }
+  .lead { font-size: var(--fs-lead); margin: 1rem 0 0; }
   .progress { margin: 2rem 0 0.5rem; max-width: 760px; }
   .progress-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
   .bar { height: 12px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
   .bar-fill { height: 100%; width: 0; background: var(--marker); border-right: 2px solid var(--ink); transition: width .3s; }
   .domain { max-width: 760px; }
   .domain h2 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 0.2rem; }
-  .dnum { color: var(--ink-2); font-size: 1.1rem; }
+  .dnum { color: var(--ink-2); font-size: var(--fs-lead); }
   .weight { margin: 0 0 0.8rem; }
   .topics { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
   .topic { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  .topic-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--rule); background: #f9f3d9; }
+  .topic-icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--rule); background: var(--cream); }
   .topic-icon.blank { background: var(--paper-2); border-style: dashed; }
   .topic-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
   .topic-name { font-weight: 700; }
   span.topic-name { color: var(--ink); }
-  .status { font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+  .status { font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
   .live { color: var(--ok); }
   .soon { color: var(--ink-2); font-weight: 500; }
   .check { position: relative; width: 26px; height: 26px; flex-shrink: 0; cursor: pointer; }
   .check input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
   .tick { display: block; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 50%; background: var(--surface); }
   .check input:checked + .tick { background: var(--marker); }
-  .check input:checked + .tick::after { content: '✓'; color: var(--marker-ink); display: grid; place-items: center; height: 100%; font-weight: 900; font-size: 0.9rem; }
+  .check input:checked + .tick::after { content: '✓'; color: var(--marker-ink); display: grid; place-items: center; height: 100%; font-weight: 900; font-size: var(--fs-sm); }
   .check input:focus-visible + .tick { outline: 3px solid var(--marker); outline-offset: 3px; }
   @media (max-width: 560px) { .status { display: none; } }
 </style>

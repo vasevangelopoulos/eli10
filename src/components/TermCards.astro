@@ -14,13 +14,13 @@
   .term-card {
     position: absolute; z-index: 50; width: min(340px, calc(100vw - 24px)); padding: 14px 16px 12px;
     background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px;
-    box-shadow: 4px 4px 0 var(--marker); font-size: 1rem; line-height: 1.45;
+    box-shadow: 4px 4px 0 var(--marker); font-size: var(--fs-md); line-height: 1.45;
     animation: tc-in .14s ease-out;
   }
   @keyframes tc-in { from { opacity: 0; transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .term-card { animation: none; } }
   .term-card p { margin: 0 0 6px; }
-  .tc-term { font-weight: 800; font-size: 1.05rem; }
+  .tc-term { font-weight: 800; font-size: var(--fs-md); }
   .tc-kid { font-variation-settings: 'CASL' 1, 'MONO' 0; }
   .tc-grown { color: var(--ink-2); }
   .tc-link { font-weight: 700; color: var(--link); }

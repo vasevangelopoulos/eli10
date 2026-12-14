@@ -21,20 +21,20 @@
     .otp:not([hidden]) { display: block; position: absolute; top: 0; bottom: 0; right: 20px; width: 220px; }
   }
   .otp-inner { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow: auto; }
-  .otp-title { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; color: var(--ink-2); margin: 0 0 8px; }
+  .otp-title { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: var(--fs-xs); color: var(--ink-2); margin: 0 0 8px; }
   .otp-list { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--rule); }
-  .otp-list a { display: block; padding: 6px 0 6px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--ink-2); text-decoration: none; font-size: .92rem; line-height: 1.3; }
+  .otp-list a { display: block; padding: 6px 0 6px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--ink-2); text-decoration: none; font-size: var(--fs-sm); line-height: 1.3; }
   .otp-list a:hover { color: var(--ink); }
   .otp-list a[aria-current='true'] { color: var(--ink); font-weight: 750; border-left-color: var(--marker); }
   .otp-list li[hidden] { display: none; }
-  .otp-fab { position: fixed; right: 14px; bottom: 16px; z-index: 30; font: inherit; font-weight: 800; font-size: .9rem; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--marker-ink); background: var(--marker); color: var(--marker-ink); box-shadow: 0 4px 14px rgba(9,16,30,.25); cursor: pointer; transition: opacity .2s, transform .2s; }
+  .otp-fab { position: fixed; right: 14px; bottom: 16px; z-index: 30; font: inherit; font-weight: 800; font-size: var(--fs-sm); padding: 10px 16px; border-radius: 999px; border: 2px solid var(--marker-ink); background: var(--marker); color: var(--marker-ink); box-shadow: 0 4px 14px rgba(9,16,30,.25); cursor: pointer; transition: opacity .2s, transform .2s; }
   .otp-fab.away { opacity: 0; transform: translateY(12px); pointer-events: none; }
   @media (min-width: 1180px) { .otp-fab { display: none; } }
   .otp-sheet { margin: auto auto 0; width: 100%; max-width: 520px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 14px 18px 22px; background: var(--surface); color: var(--ink); }
-  .otp-sheet::backdrop { background: rgba(9,16,30,.5); }
+  .otp-sheet::backdrop { background: var(--scrim); }
   .otp-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .otp-close { font: inherit; font-weight: 700; background: none; border: 0; color: var(--link); cursor: pointer; }
-  .otp-sheet .otp-list a { font-size: 1.05rem; padding: 10px 0 10px 14px; }
+  .otp-sheet .otp-list a { font-size: var(--fs-md); padding: 10px 0 10px 14px; }
   @media (prefers-reduced-motion: reduce) { .otp-fab { transition: none; } }
 </style>
 

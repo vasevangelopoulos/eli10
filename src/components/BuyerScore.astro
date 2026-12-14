@@ -27,7 +27,7 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   {score.pitch && (
     <blockquote class="bs-pitch">
       <span class="bs-pitch-label small">The pitch</span>
-      <p>{score.pitch}</p>
+      <p class="bs-quote">“{score.pitch}”</p>
     </blockquote>
   )}
   <div class="bs-share" data-text={shareText} data-url={url}>
@@ -52,18 +52,21 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 <style>
   .bs-pitch { margin: 0 0 1rem; padding: 14px 18px; border-left: 6px solid var(--marker); background: var(--surface); border-radius: 0 12px 12px 0; }
-  .bs-pitch-label { display: block; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; color: var(--ink-2); margin-bottom: 4px; }
-  .bs-pitch p { margin: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.4; font-variation-settings: 'CASL' 1, 'MONO' 0; }
+  .bs-pitch-label { display: block; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-xs); color: var(--ink-2); margin-bottom: 4px; }
+  .bs-pitch p { margin: 0; font-size: var(--fs-lead); font-weight: 700; line-height: 1.4; font-variation-settings: 'CASL' 1, 'MONO' 0; }
+  /* Hang the opening quote mark in the margin so the words, not the mark, line up with the label above */
+  .bs-quote { text-indent: -0.42em; hanging-punctuation: first last; }
+  @supports (hanging-punctuation: first) { .bs-quote { text-indent: 0; } }
   .bs-share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 1.4rem; }
-  .bs-sbtn { font: inherit; font-size: .88rem; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; }
+  .bs-sbtn { font: inherit; font-size: var(--fs-sm); font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; }
   .bs-sbtn:hover { background: var(--marker); color: var(--marker-ink); border-color: var(--marker); }
   .bs-copied { color: var(--ok); font-weight: 700; }
   .buyer-score { margin-top: 3rem; border-top: 2px solid var(--ink); padding-top: 1rem; }
   .bs-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .bs-head h2 { margin: 0; }
   .bs-total { margin: 0; font-weight: 900; line-height: 1; }
-  .bs-num { font-size: 3rem; font-variation-settings: 'CASL' 1, 'MONO' 0; background: var(--marker); color: var(--marker-ink); border-radius: 12px; padding: 0.04em 0.24em; line-height: 1.1; display: inline-block; }
-  .bs-of { font-size: 1.1rem; color: var(--ink-2); margin-left: 2px; }
+  .bs-num { font-size: var(--fs-display); font-variation-settings: 'CASL' 1, 'MONO' 0; background: var(--marker); color: var(--marker-ink); border-radius: 12px; padding: 0.04em 0.24em; line-height: 1.1; display: inline-block; }
+  .bs-of { font-size: var(--fs-lead); color: var(--ink-2); margin-left: 2px; }
   .bs-verdict { font-weight: 650; margin: 0.8rem 0 1.2rem; }
   .bs-parts { margin: 0 0 1rem; display: grid; gap: 12px; }
   .bs-row { display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: center; }
@@ -75,9 +78,11 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
   .bs-bar span { display: block; height: 100%; width: var(--w); background: var(--ink); border-radius: 999px; }
   .buyer-score.animate .bs-bar span { width: 0; transition: width .9s cubic-bezier(.2,.8,.2,1); }
   .buyer-score.animate.in .bs-bar span { width: var(--w); }
-  .bs-val { font-variation-settings: 'CASL' 0, 'MONO' 1; font-size: 0.9rem; min-width: 7.5ch; text-align: right; }
+  .bs-val { font-variation-settings: 'CASL' 0, 'MONO' 1; font-size: var(--fs-sm); min-width: 7.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+  .bs-num { font-variant-numeric: tabular-nums; }
   .bs-max { color: var(--ink-2); }
-  @media (max-width: 560px) { .bs-row { grid-template-columns: 1fr; gap: 6px; } }
+  /* On phones the score sits before its bar, on the left, so the floating "Jump to" button can never cover it */
+  @media (max-width: 560px) { .bs-row { grid-template-columns: 1fr; gap: 6px; } .bs-val { order: -1; text-align: left; min-width: 6ch; } .bs-row dd { padding-right: 0; } }
 </style>
 
 <script>

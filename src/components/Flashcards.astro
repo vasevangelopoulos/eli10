@@ -25,7 +25,7 @@ const { cards } = Astro.props;
   .flash-card[open] { border-color: var(--ink); }
   .flash-card summary { cursor: pointer; list-style: none; padding: 16px 20px; font-weight: 700; display: flex; gap: 12px; align-items: baseline; }
   .flash-card summary::-webkit-details-marker { display: none; }
-  .flash-card summary::after { content: 'Show answer'; margin-left: auto; font-size: 0.8rem; color: var(--ink-2); font-weight: 600; white-space: nowrap; padding-left: 8px; }
+  .flash-card summary::after { content: 'Show answer'; margin-left: auto; font-size: var(--fs-xs); color: var(--ink-2); font-weight: 600; white-space: nowrap; padding-left: 8px; }
   .flash-card[open] summary::after { content: 'Hide'; }
   .flash-card p { margin: 0; padding: 0 20px 18px 54px; font-variation-settings: 'CASL' 1, 'MONO' 0; }
   .flash-n { color: var(--ink-2); flex-shrink: 0; min-width: 22px; }

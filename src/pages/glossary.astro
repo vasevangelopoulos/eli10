@@ -7,7 +7,7 @@ const lessons = await getCollection('lessons', ({ data }) => !data.draft);
 const ids = new Set(lessons.map((l) => l.id));
 const terms = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
 ---
-<Base title="Glossary" description="Security jargon in two lines each: once for a 10-year-old, once properly.">
+<Base image="/images/og/page-glossary.jpg" title="Glossary" description="Security jargon in two lines each: once for a 10-year-old, once properly.">
   <div class="wrap measure">
     <h1>Glossary</h1>
     <p class="muted">Every term explained twice: once simply, once properly.</p>
@@ -36,10 +36,10 @@ const terms = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
   .search input { width: 100%; font: inherit; padding: 12px 16px; border-radius: 999px; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); }
   .terms { margin: 0; border-top: 2px solid var(--ink); }
   .term { padding: 18px 0; border-bottom: 1px solid var(--rule); }
-  dt { font-weight: 800; font-size: 1.25rem; }
+  dt { font-weight: 800; font-size: var(--fs-lg); }
   dd { margin: 6px 0 0; }
   dd p { margin: 0 0 6px; }
-  .kid { font-size: 1.08rem; }
+  .kid { font-size: var(--fs-md); }
   .grown { color: var(--ink-2); }
 </style>
 

@@ -29,31 +29,31 @@
   .acl-rule { display: grid; grid-template-columns: 2rem 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--paper); transition: background-color .15s, border-color .15s, opacity .2s; }
   .acl-rule .n { font-variation-settings: 'CASL' 0, 'MONO' 1; color: var(--ink-2); font-weight: 700; }
   .acl-rule .what { font-weight: 650; line-height: 1.35; }
-  .acl-rule .note { grid-column: 2; color: var(--ink-2); font-size: .85rem; }
-  .acl-rule .act { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 6px; margin-right: 6px; vertical-align: 1px; }
+  .acl-rule .note { grid-column: 2; color: var(--ink-2); font-size: var(--fs-sm); }
+  .acl-rule .act { display: inline-block; font-size: var(--fs-xs); font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 6px; margin-right: 6px; vertical-align: 1px; }
   .act.permit { background: #d5f2e3; color: #0f5a37; }
   .act.deny { background: #fbd9d6; color: #8a1c13; }
   .acl-rule .ctl { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 6px; align-items: center; }
-  .acl-rule button { font: inherit; font-size: .85rem; font-weight: 700; min-width: 36px; height: 36px; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); border-radius: 10px; cursor: pointer; padding: 0 8px; }
+  .acl-rule button { font: inherit; font-size: var(--fs-sm); font-weight: 700; min-width: 36px; height: 36px; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); border-radius: 10px; cursor: pointer; padding: 0 8px; }
   .acl-rule button:disabled { opacity: .3; cursor: default; }
   .acl-rule button[aria-pressed='false'] { background: var(--paper-2); color: var(--ink-2); border-style: dashed; }
   .acl-rule.off { opacity: .5; }
   .acl-rule.off .what { text-decoration: line-through; }
   .acl-rule.implicit { border-style: dashed; background: transparent; }
-  .acl-rule.checking { border-color: var(--ink); background: rgba(255, 216, 77, .35); }
-  .acl-rule.hit-permit { border-color: #1e8a5a; background: rgba(76, 194, 138, .22); }
-  .acl-rule.hit-deny { border-color: #c0392b; background: rgba(231, 76, 60, .18); }
+  .acl-rule.checking { border-color: var(--ink); background: var(--marker-soft); }
+  .acl-rule.hit-permit { border-color: var(--ok-fill); background: var(--ok-soft); }
+  .acl-rule.hit-deny { border-color: var(--bad); background: var(--bad-soft); }
   .acl-run { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
   .acl-reset { font: inherit; background: none; border: 0; color: var(--link); text-decoration: underline; cursor: pointer; padding: 0; }
   .acl-table-wrap { overflow-x: auto; }
-  .acl-packets { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  .acl-packets th { text-align: left; font-size: .8rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 6px 8px; }
+  .acl-packets { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+  .acl-packets th { text-align: left; font-size: var(--fs-xs); color: var(--ink-2); border-bottom: 2px solid var(--ink); padding: 6px 8px; }
   .acl-packets td { padding: 9px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  .acl-packets tr.active td { background: rgba(255, 216, 77, .25); }
-  .acl-packets .route { display: block; font-variation-settings: 'CASL' 0, 'MONO' 1; font-size: .8rem; color: var(--ink-2); }
-  .expect-m { display: none; font-size: .8rem; font-weight: 700; margin-top: 2px; }
-  .res-ok { color: #1e8a5a; font-weight: 750; }
-  .res-bad { color: #c0392b; font-weight: 750; }
+  .acl-packets tr.active td { background: var(--marker-soft); }
+  .acl-packets .route { display: block; font-variation-settings: 'CASL' 0, 'MONO' 1; font-size: var(--fs-xs); color: var(--ink-2); }
+  .expect-m { display: none; font-size: var(--fs-xs); font-weight: 700; margin-top: 2px; }
+  .res-ok { color: var(--ok-fill); font-weight: 750; }
+  .res-bad { color: var(--bad); font-weight: 750; }
   @media (prefers-color-scheme: dark) { .res-ok { color: #4cc28a; } .res-bad { color: #ff8a7a; } .act.permit { background: #174a33; color: #bff0d6; } .act.deny { background: #5a1f1a; color: #ffd0ca; } }
   .acl-verdict { font-weight: 700; margin: 1rem 0 0; min-height: 1.5em; }
   .acl-verdict.win { background: var(--marker); color: var(--marker-ink); padding: 12px 14px; border-radius: 12px; }

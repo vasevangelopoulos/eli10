@@ -30,9 +30,9 @@ const examples = lessons
   }));
 const ex = examples[0];
 const levels = [
-  { id: 'kid', label: 'Like you’re 10' },
-  { id: 'grown', label: 'Grown-up' },
-  { id: 'buyer', label: 'Why a buyer cares' },
+  { id: 'kid', label: 'Like you’re 10', short: 'Age 10' },
+  { id: 'grown', label: 'Grown-up', short: 'Grown-up' },
+  { id: 'buyer', label: 'Why a buyer cares', short: 'Buyer' },
 ] as const;
 
 // The defences map (the peak): from the street outside to the vault. Stops are lesson ids.
@@ -73,7 +73,7 @@ const fmtScore = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 const quizCount = lessons.reduce((n, l) => n + (l.data.quiz?.length ?? 0), 0);
 const cta = 'Start the first lesson';
 ---
-<Base title="ELI10 Cyber" image="/images/og/home.jpg" description="Every security idea explained three ways: like you're 10, like a grown-up, and why a buyer cares. Walk a company's defences from the street to the vault, one short lesson at a time.">
+<Base title="ELI10 Cyber: security explained three ways" image="/images/og/home.jpg" description="Every security idea explained three ways: like you're 10, like a grown-up, and why a buyer cares. Walk a company's defences from the street to the vault, one short lesson at a time.">
   <Fragment slot="head">
     <link rel="stylesheet" href="/scrollcraft/scrollcraft.css" />
     <link rel="preload" as="image" href="/home/scene.webp" media="(min-width: 861px)" />
@@ -111,7 +111,7 @@ const cta = 'Start the first lesson';
       <div class="switch" data-level="kid">
         <div class="switch-tabs" role="tablist" aria-label="Explain it">
           {levels.map((l, i) => (
-            <button type="button" role="tab" id={`tab-${l.id}`} aria-controls="switch-panel" aria-selected={i === 0 ? 'true' : 'false'} data-level={l.id}>{l.label}</button>
+            <button type="button" role="tab" id={`tab-${l.id}`} aria-controls="switch-panel" aria-selected={i === 0 ? 'true' : 'false'} data-level={l.id} aria-label={l.label}><span class="t-long">{l.label}</span><span class="t-short" aria-hidden="true">{l.short}</span></button>
           ))}
         </div>
         <div class="switch-panel" id="switch-panel" role="tabpanel" aria-live="polite" aria-labelledby="tab-kid">
@@ -244,26 +244,37 @@ const cta = 'Start the first lesson';
     --sc-font-display: 'Recursive', system-ui, sans-serif;
     --sc-font-text: 'Recursive', system-ui, sans-serif;
   }
-  :global(body) { font-family: 'Recursive', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; letter-spacing: normal; }
+  :global(body) { font-family: 'Recursive', system-ui, sans-serif; font-size: var(--fs-md); line-height: 1.6; letter-spacing: normal; }
 
   /* ---------- 1 · the gate ---------- */
-  .gate__stage { overflow: hidden; background: #f6dcae; }
+  /* The homepage hero starts right under the header: no empty strip */
+  :global(main#main) { padding-top: 0; }
+  .gate__stage { --scene: #f6dcae; overflow: hidden; background: var(--scene); }
   .gate__plate, .gate__plate img { position: absolute; inset: -4% 0 0 0; width: 100%; height: 104%; object-fit: cover; object-position: 50% 70%; }
   .gate__copy {
     position: absolute; z-index: 2; left: max(20px, calc((100vw - 1120px) / 2)); top: 13vh; max-width: min(46rem, 52vw);
   }
   .gate__copy h1 {
-    font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1.0; font-weight: 900; color: #13233f; max-width: 13ch;
+    font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1.0; font-weight: 900; color: var(--navy); max-width: 13ch;
     font-variation-settings: 'CASL' 1, 'MONO' 0; text-wrap: balance;
   }
-  .gate__lead { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 600; color: #13233f; max-width: 34ch; margin: 1rem 0 1.4rem;
-    background: rgba(255, 250, 240, 0.82); padding: 0.5rem 0.75rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(19, 35, 63, 0.08); }
+  .gate__lead { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 600; color: var(--navy); max-width: 34ch; margin: 1rem 0 1.4rem; position: relative; isolation: isolate; }
+  /* An eased scrim instead of a box: a soft cream glow behind the copy that fades out
+     on a curve (many stops), so it has no edge to read as a sticker on the art. */
+  .gate__lead::before {
+    content: ''; position: absolute; z-index: -1; inset: -55% -16% -55% -12%; pointer-events: none;
+    background: radial-gradient(closest-side,
+      rgba(255, 248, 234, 0.92) 0%, rgba(255, 248, 234, 0.91) 30%, rgba(255, 248, 234, 0.87) 45%,
+      rgba(255, 248, 234, 0.8) 56%, rgba(255, 248, 234, 0.69) 65%, rgba(255, 248, 234, 0.55) 72.5%,
+      rgba(255, 248, 234, 0.4) 79%, rgba(255, 248, 234, 0.26) 84.5%, rgba(255, 248, 234, 0.14) 89.5%,
+      rgba(255, 248, 234, 0.06) 94%, rgba(255, 248, 234, 0.015) 97.5%, rgba(255, 248, 234, 0) 100%);
+  }
   .gate__cta { display: flex; gap: 10px; flex-wrap: wrap; }
-  .gate__ghost { background: rgba(255, 255, 255, 0.85); color: #13233f; border-color: #13233f; }
-  .gate__guard { position: absolute; z-index: 3; left: 47vw; bottom: 9vh; height: 52vh; width: auto; pointer-events: none; filter: drop-shadow(0 10px 6px rgba(19, 35, 63, 0.18)); }
+  .gate__ghost { background: rgba(255, 255, 255, 0.85); color: var(--navy); border-color: var(--navy); }
+  .gate__guard { position: absolute; z-index: 3; left: 47vw; bottom: 9vh; height: 52vh; width: auto; pointer-events: none; filter: drop-shadow(0 10px 6px rgba(19, 35, 63, 0.18)); /* navy-tinted */ }
   .gate__second {
     position: absolute; z-index: 3; right: max(20px, calc((100vw - 1120px) / 2)); top: 16vh; max-width: 16ch; margin: 0;
-    font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.1; color: #13233f;
+    font-weight: 900; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.1; color: var(--navy);
     font-variation-settings: 'CASL' 1, 'MONO' 0; background: var(--marker); padding: 0.4rem 0.7rem; border-radius: 10px; transform: rotate(-2deg);
   }
   .gate__hedge { position: absolute; z-index: 4; left: -2vw; bottom: -6vh; width: 104vw; max-width: none; height: auto; pointer-events: none; }
@@ -272,9 +283,9 @@ const cta = 'Start the first lesson';
     .gate__plate img { object-position: 50% 100%; }
     .gate__copy { left: 20px; right: 20px; top: 9vh; max-width: none; }
     .gate__copy h1 { font-size: clamp(2.3rem, 10.5vw, 3.2rem); max-width: 12ch; }
-    .gate__lead { font-size: 1rem; max-width: 30ch; }
+    .gate__lead { font-size: var(--fs-md); max-width: 30ch; }
     .gate__guard { left: auto; right: 5vw; bottom: 11vh; height: 34vh; }
-    .gate__second { top: auto; bottom: 30vh; left: 20px; right: auto; font-size: 1.25rem; max-width: 13ch; }
+    .gate__second { top: auto; bottom: 30vh; left: 20px; right: auto; font-size: var(--fs-lg); max-width: 13ch; }
     .gate__hedge { width: 150vw; left: -8vw; bottom: -2vh; }
   }
 
@@ -287,11 +298,16 @@ const cta = 'Start the first lesson';
 
   .switch { max-width: 760px; border: 2px solid var(--ink); border-radius: var(--radius-l); background: var(--surface); overflow: hidden; box-shadow: 6px 6px 0 var(--marker); }
   .switch-tabs { display: flex; border-bottom: 2px solid var(--ink); }
-  .switch-tabs button { flex: 1; font: inherit; font-weight: 700; font-size: 0.95rem; padding: 12px 10px; border: 0; cursor: pointer; background: transparent; color: var(--ink-2); }
+  .switch-tabs button { flex: 1; font: inherit; font-weight: 700; font-size: var(--fs-sm); padding: 12px 10px; border: 0; cursor: pointer; background: transparent; color: var(--ink-2); }
   .switch-tabs button + button { border-left: 2px solid var(--ink); }
+  .switch-tabs button { white-space: nowrap; }
+  .t-short { display: none; }
+  @media (max-width: 480px) { .t-long { display: none; } .t-short { display: inline; } }
   .switch-tabs button[aria-selected='true'] { background: var(--marker); color: var(--marker-ink); }
   .switch-panel { padding: 22px 26px 26px; min-height: 12.5rem; }
   .switch-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 0.6rem; }
+  /* On phones the example gets the full width and the button sits under it, left-aligned with the text */
+  @media (max-width: 480px) { .switch-meta { flex-direction: column; align-items: flex-start; gap: 8px; } .switch-panel { padding: 18px 18px 22px; } }
   .switch-topic { margin: 0; }
   .shuffle { font: inherit; font-weight: 700; background: transparent; color: inherit; border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; opacity: 0.85; }
   .shuffle:hover { opacity: 1; }
@@ -306,13 +322,13 @@ const cta = 'Start the first lesson';
   .switch[data-level='buyer'] .switch-panel { background: var(--buyer-bg); color: var(--buyer-ink); }
   .switch[data-level='buyer'] .switch-panel .muted { color: var(--buyer-2); }
   .switch[data-level='buyer'] .switch-panel a { color: var(--buyer-link); }
-  @media (max-width: 560px) { .switch-tabs button { font-size: 0.82rem; padding: 10px 6px; line-height: 1.2; } .switch-panel { padding: 18px; min-height: 15rem; } }
+  @media (max-width: 560px) { .switch-tabs button { font-size: var(--fs-xs); padding: 10px 6px; line-height: 1.2; } .switch-panel { padding: 18px; min-height: 15rem; } }
 
   /* ---------- 3 · the defences map ---------- */
   .route { background: var(--buyer-bg); color: var(--buyer-ink); padding: 5rem 0 4rem; margin-top: 2rem; }
   .route a { color: inherit; }
   .route__head h2 { margin: 0 0 0.6rem; font-size: clamp(2rem, 5vw, 3.4rem); max-width: 18ch; font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--buyer-ink); }
-  .route__head p { color: var(--buyer-2); max-width: 46ch; font-size: 1.1rem; margin: 0 0 3rem; }
+  .route__head p { color: var(--buyer-2); max-width: 46ch; font-size: var(--fs-lead); margin: 0 0 3rem; }
   .route__body { position: relative; padding-left: 64px; }
   .route__line { position: absolute; left: 0; top: 0; width: 40px; height: 100%; overflow: visible; }
   .route__line path { fill: none; stroke-linecap: round; }
@@ -332,7 +348,7 @@ const cta = 'Start the first lesson';
   .stop:hover, .stop:focus-visible { transform: translate(-2px, -2px); border-color: var(--marker); }
   .stop__thumb { position: relative; display: block; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 9; background: #ffffff10; }
   .stop__thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .stop__tick { position: absolute; left: 8px; top: 8px; background: var(--ok); color: #fff; font-weight: 800; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; }
+  .stop__tick { position: absolute; left: 8px; top: 8px; background: var(--ok); color: #fff; font-weight: 800; font-size: var(--fs-xs); padding: 2px 8px; border-radius: 999px; }
   .stop__name { font-weight: 800; line-height: 1.25; }
   .stop__score { color: var(--buyer-2); }
   .zone--vault h3 { font-size: clamp(2rem, 4.5vw, 3rem); }
@@ -343,7 +359,7 @@ const cta = 'Start the first lesson';
     .route__line { width: 28px; }
     .zone__node { left: -44px; width: 28px; }
     .stops { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stop__name { font-size: 0.92rem; }
+    .stop__name { font-size: var(--fs-sm); }
   }
 
   /* ---------- 4 · what buyers pay for ---------- */
@@ -356,9 +372,9 @@ const cta = 'Start the first lesson';
   .sell__lead p { color: var(--ink-2); }
   .sell__all { font-weight: 800; color: var(--link); }
   .pitch { flex: 0 0 min(21rem, 78vw); display: grid; align-content: start; gap: 10px; text-decoration: none; color: var(--ink); background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-l); padding: 22px; box-shadow: 6px 6px 0 var(--marker); }
-  .pitch__score { font-size: 3.2rem; font-weight: 900; line-height: 1; }
-  .pitch__score small { font-size: 1.1rem; color: var(--ink-2); margin-left: 2px; }
-  .pitch__name { font-size: 1.25rem; font-weight: 800; }
+  .pitch__score { font-size: var(--fs-display); font-weight: 900; line-height: 1; }
+  .pitch__score small { font-size: var(--fs-lead); color: var(--ink-2); margin-left: 2px; }
+  .pitch__name { font-size: var(--fs-lg); font-weight: 800; }
   .pitch__line { color: var(--ink-2); }
 
   /* ---------- 5 · author ---------- */
@@ -374,9 +390,9 @@ const cta = 'Start the first lesson';
   .close__stage { display: grid; place-items: center; text-align: center; background: var(--marker); color: var(--marker-ink); }
   .close__inner { padding: 0 20px; }
   .close h2 { margin: 0; font-size: clamp(2.8rem, 9vw, 6.5rem); font-weight: 900; font-variation-settings: 'CASL' 1, 'MONO' 0; color: var(--marker-ink); }
-  .close p { font-size: 1.2rem; font-weight: 600; margin: 1rem 0 1.75rem; }
+  .close p { font-size: var(--fs-lead); font-weight: 600; margin: 1rem 0 1.75rem; }
   .close__cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .close__btn { font-size: 1.15rem; padding: 14px 26px; }
+  .close__btn { font-size: var(--fs-lead); padding: 14px 26px; }
   .close .btn:not(.btn-primary) { background: transparent; color: var(--marker-ink); border-color: var(--marker-ink); }
 
   @media (prefers-reduced-motion: reduce) {

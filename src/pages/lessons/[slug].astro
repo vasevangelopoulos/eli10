@@ -72,13 +72,13 @@ const date = d.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'lon
   .crumbs { margin-bottom: 1rem; }
   .crumbs a { color: var(--ink-2); }
   .title-row { display: flex; align-items: center; gap: 18px; }
-  .head-icon { width: 88px; height: 88px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--ink); background: #f9f3d9; box-shadow: 3px 3px 0 var(--marker); }
+  .head-icon { width: 88px; height: 88px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--ink); background: var(--cream); box-shadow: 3px 3px 0 var(--marker); }
   @media (max-width: 560px) { .head-icon { width: 60px; height: 60px; } .title-row { gap: 12px; } }
   .lesson-head h1 { font-size: clamp(2rem, 6vw, 3rem); }
   .byline { margin: 0.9rem 0 1.5rem; }
   .oneliner { font-size: clamp(1.25rem, 3vw, 1.5rem); line-height: 1.4; font-weight: 650; padding-left: 18px; border-left: 6px solid var(--marker); margin: 0 0 2rem; }
   .pager { margin-top: 3.5rem; border-top: 2px solid var(--ink); padding-top: 16px; }
-  .pager-title { margin: 0 0 1rem; font-size: 1.3rem; }
+  .pager-title { margin: 0 0 1rem; font-size: var(--fs-lg); }
   .pager-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .map-card { background: var(--marker); color: var(--marker-ink); border-color: var(--marker-ink); }
   .map-card .lc-body { justify-content: center; min-height: 140px; }

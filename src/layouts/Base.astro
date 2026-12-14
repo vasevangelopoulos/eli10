@@ -9,16 +9,17 @@ interface Props {
 }
 
 const { title, description, image = '/images/og-default.png', type = 'website' } = Astro.props;
-const fullTitle = title === 'ELI10 Cyber' ? title : `${title} · ELI10 Cyber`;
+const fullTitle = title.startsWith('ELI10 Cyber') ? title : `${title} · ELI10 Cyber`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const path = Astro.url.pathname;
+// On phones only the core three stay visible (plus the page you're on); the rest sit under "More".
 const nav = [
-  { href: '/lessons/', label: 'Lessons' },
+  { href: '/lessons/', label: 'Lessons', core: true },
   { href: '/news/', label: 'News' },
   { href: '/practice/', label: 'Practice' },
-  { href: '/map/', label: 'Map' },
-  { href: '/glossary/', label: 'Glossary' },
+  { href: '/map/', label: 'Map', core: true },
+  { href: '/glossary/', label: 'Glossary', core: true },
   { href: '/selling-points/', label: 'Selling points' },
   { href: '/about/', label: 'About' },
 ];
@@ -29,6 +30,7 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -42,6 +44,9 @@ const nav = [
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="ELI10 Cyber" />
     <slot name="head" />
   </head>
   <body>
@@ -49,13 +54,27 @@ const nav = [
     <header class="site-header">
       <div class="wrap header-inner">
         <a href="/" class="wordmark" aria-label="ELI10 Cyber home"><span class="w-kid">eli10</span><span class="w-tech">cyber</span></a>
-        <nav aria-label="Main">
-          <ul>
-            {nav.map((n) => (
-              <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
-            ))}
+        <nav aria-label="Main" class="main-nav">
+          <ul id="nav-list">
+            {nav.map((n) => {
+              const current = path.startsWith(n.href);
+              return <li class={n.core || current ? 'nav-core' : 'nav-extra'}><a href={n.href} aria-current={current ? 'page' : undefined}>{n.label}</a></li>;
+            })}
+            <li class="nav-more-li"><button type="button" class="nav-more" aria-expanded="false" aria-controls="nav-list">More <span aria-hidden="true">▾</span></button></li>
           </ul>
         </nav>
+        <script is:inline>
+          (function () {
+            var b = document.querySelector('.nav-more'); if (!b) return;
+            var n = b.closest('nav');
+            b.addEventListener('click', function () {
+              var open = n.classList.toggle('is-open');
+              b.setAttribute('aria-expanded', open ? 'true' : 'false');
+              b.firstChild.textContent = open ? 'Less ' : 'More ';
+              b.lastElementChild.textContent = open ? '▴' : '▾';
+            });
+          })();
+        </script>
       </div>
     </header>
 
@@ -74,5 +93,20 @@ const nav = [
       </div>
       <p class="wrap small muted">Independent study notes, not affiliated with or endorsed by CompTIA. Security+ is a trademark of CompTIA.</p>
     </footer>
+    <script is:inline>
+      // Recency in words, worked out on the reader's day rather than the build day.
+      (function () {
+        var day = 864e5, now = Date.now();
+        document.querySelectorAll('[data-age-badge]').forEach(function (el) {
+          var d = Math.floor((now - Date.parse(el.dataset.ageBadge)) / day);
+          if (d > 14) el.remove(); else el.textContent = d <= 7 ? 'New this week' : 'New';
+        });
+        document.querySelectorAll('[data-age-rel]').forEach(function (el) {
+          var d = Math.floor((now - Date.parse(el.dataset.ageRel)) / day);
+          if (d < 0 || d > 30) return;
+          el.textContent = d === 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
+        });
+      })();
+    </script>
   </body>
 </html>

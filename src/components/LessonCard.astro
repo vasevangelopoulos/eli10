@@ -25,7 +25,7 @@ const isNew = Date.now() - d.pubDate.valueOf() < 14 * 86400000;
       <span class="lc-blank" aria-hidden="true">{icon ? <img class="lc-blank-icon" src={icon.src} srcset={icon.srcset} sizes="120px" width="120" height="120" alt="" loading="lazy" decoding="async" /> : <span>{String(d.number).padStart(2, '0')}</span>}</span>
     )}
     <span class="lc-num mono">{String(d.number).padStart(2, '0')}</span>
-    {isNew && <span class="lc-new">New</span>}
+    {isNew && <span class="lc-new" data-age-badge={d.pubDate.toISOString()}>New</span>}
     <span class="lc-tick" hidden>✓ Learned</span>
   </span>
   <span class="lc-body">
