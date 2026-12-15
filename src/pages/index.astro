@@ -38,7 +38,7 @@ const levels = [
 // The defences map (the peak): from the street outside to the vault. Stops are lesson ids.
 const zoneDefs = [
   { id: 'street', name: 'The street outside', line: 'Where everything arrives from: addresses, names and the rules of the road.', topics: ['ip-addressing', 'tcp-udp', 'dns', 'dnssec'] },
-  { id: 'gate', name: 'The front gate', line: 'What gets in, and what stays outside.', topics: ['routers-acls', 'firewalls', 'utm', 'nat'] },
+  { id: 'gate', name: 'The front gate', line: 'What gets in, and what stays outside.', topics: ['routers-acls', 'firewalls', 'firewall-modes', 'utm', 'nat'] },
   { id: 'courtyard', name: 'The courtyard', line: 'The part the public can reach, kept apart from everything else.', topics: ['screened-subnet', 'email-auth', 'file-transfer'] },
   { id: 'building', name: 'Inside the building', line: 'How the office network actually runs, day to day.', topics: ['switches', 'network-loops', 'dhcp-ntp', 'voip'] },
   { id: 'keys', name: 'The keys to the vault', line: 'Who you are, and how the admins get in.', topics: ['directory-services', 'remote-access'] },
